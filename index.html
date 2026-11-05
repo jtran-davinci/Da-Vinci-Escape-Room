@@ -8,67 +8,80 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div class="third green">
-        <div class="box red">
-          <img src="images/duo/duo_folded.png" class="contain-image interactable"></img>
-        </div>
-        <div class="box blue">
-          <img src="images/agenda.png" class="contain-image interactable"></img>
-        </div>
-    </div>
-    <div class="third pink">
-        <div class="box blue">
-          <img src="images/note.png" class="contain-image interactable"></img>
-        </div>
-        <div class="box red">
-          <img src="images/notebook.png" class="contain-image interactable"></img>
-        </div>
-    </div>
-
-    <div class="modal center-content" id="note-modal" style="display: none;">
-      <div class="modal-body center-content">
-        <div class="note-img center-content">
-          <h2>help me...</h2>
-        </div>
+    <div class="room" id="classroom">
+      <div class="third">
+          <div class="box">
+            <img src="images/duo/duo_folded.png" class="contain-image interactable"></img>
+          </div>
+          <div class="box">
+            <img src="images/agenda.png" class="contain-image interactable"></img>
+          </div>
       </div>
-    </div>
-
-    <div class="modal center-content" id="notebook-modal" style="display: none;">
-      <div class="modal-body center-content">
-        <div class="notebook-img center-content">
-          <h2 class="">just some stupid notes</h2>
-        </div>
+      <div class="third">
+          <div class="box">
+            <img src="images/note.png" class="contain-image interactable"></img>
+          </div>
+          <div class="box">
+            <img src="images/notebook.png" class="contain-image interactable"></img>
+          </div>
       </div>
-    </div>
 
-    <div class="modal center-content" id="agenda-modal" style="display: none;">
-      <div class="modal-body center-content">
-        <div class="agenda-img center-content">
-          <div class="agenda-div">
-            <h2>TODAY'S AGENDA:</h2>
-            <p>Feed Tango at Home</p>
+      <div class="modal center-content" id="note-modal" style="display: none;">
+        <div class="modal-body center-content">
+          <div class="note-img center-content">
+            <h2>help me...</h2>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="modal center-content" id="duo-modal">
-      <div class="modal-body center-content">
-        <div class="duo-container center-content">
-          <img src="/images/duo/duo_inner.png" class="duo-img"/>
-          <div class="duo-screen front white" style="display: none;">
-
-          </div>
-
-          <div class="duo-screen inner white">
-
+      <div class="modal center-content" id="notebook-modal" style="display: none;">
+        <div class="modal-body center-content">
+          <div class="notebook-img center-content">
+            <h2 class="">just some stupid notes</h2>
           </div>
         </div>
       </div>
+
+      <div class="modal center-content" id="agenda-modal" style="display: none;">
+        <div class="modal-body center-content">
+          <div class="agenda-img center-content">
+            <div class="agenda-div">
+              <h2>TODAY'S AGENDA:</h2>
+              <p>Feed Tango at Home</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal center-content" id="duo-modal" style="display: none;">
+        <div class="modal-body center-content">
+          <div class="duo-container center-content">
+            <img src="/images/duo/duo_folded.png" class="duo-img"/>
+            <div class="duo-screen front white">
+
+            </div>
+
+            <div class="duo-screen inner white"  style="display: none;">
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="third center-content">
+        <img src="images/arrow.png" class="contain-image interactable" id="goArrow"></img>
+      </div>
+
     </div>
 
-    <div class="third center-content yellow">
-        <img src="images/arrow.png" class="contain-image interactable"></img>
+    <div class="teacher" style="display: none;" id="teacher">
+      <img src="images/pattie.png" class="pattie" id="pattie" style="display: none;">
     </div>
+
+    <div class="dialogue-modal interactable red" id="dialogue" style="display: none;">
+      <h3 id="dialogue-text" data-stage="where-smartpass">Where's your SmartPass?</h3>
+    </div>
+
+    <script src="script.js" defer></script>
   </body>
 </html>
