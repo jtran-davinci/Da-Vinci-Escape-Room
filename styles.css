@@ -16,6 +16,17 @@ p {
   font-weight: 400;
 }
 
+h1 {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+h1.smartpass {
+  color: #FFF;
+  text-decoration: none;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
 p.duo {
   font-size: 1rem;
   font-weight: 500;
@@ -30,7 +41,11 @@ body {
 }
 
 .room {
-  background: url("images/background/classroom.png") no-repeat center;
+  background-image: url("images/background/classroom.png");
+  background-size: cover;
+  background-position: center; 
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   width: 100%;
   height: 100%;
   display: flex;
@@ -183,6 +198,7 @@ h1 {
   display: flex;
   justify-content: start;
   align-items: center;
+  gap: 5%;
 }
 
 .dialogue-modal {
@@ -248,6 +264,70 @@ h1 {
   height: 25%;
   margin-top: 5%;
   border-radius: 20px;
+  padding-left: 5%;
+  padding-right: 5%;
+  padding-bottom: 2%;
+}
+
+.person {
+  width: 100%;
+  height: 40%;
+  border-radius: 10px;
+  background-color:#d3d3d3;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+h1.t-person {
+  color: #000;
+  text-decoration: none;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.captcha {
+  width: 50%;
+  height: 59%;
+  background-color: #eeeeee;
+  display: flex;
+  flex-direction:column;
+  justify-content: center;
+  align-items: center;
+}
+
+h1.error {
+  color:#ed1b24;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  margin: 1%;
+}
+
+.puzzle {
+  background-color: #000;
+  width: auto;
+  height: 75%;
+  aspect-ratio: 1;
+}
+
+.puzzle-row {
+  width: 100%;
+  height: calc(100%/3);
+  display: flex;
+}
+
+.puzzle-img {
+  background-color: #000;
+  width: calc(100%/3);
+  height: auto;
+  aspect-ratio: 1;
+  border: 0.5px solid white;
+}
+
+.max-contain {
+  max-height: 100%;
+  max-width: 100%;
 }
 
 .black {

@@ -16,6 +16,8 @@ var open_phone = document.getElementById("open-phone")
 var duo_front = document.getElementById("duo-front")
 var duo_inner = document.getElementById("duo-inner")
 var duo_img = document.getElementById("duo-img")
+var create_pass = document.getElementById("create-pass")
+var captcha = document.getElementById("captcha")
 
 duo_opened = false;
 active_modal = null;
@@ -86,6 +88,9 @@ duo_img.addEventListener("click", () => {
     }
 })
 
+create_pass.addEventListener("click", () => {
+    captcha.style = null;
+})
 function closeModal() {
     if (active_modal) {
         active_modal.style.display = "none";
