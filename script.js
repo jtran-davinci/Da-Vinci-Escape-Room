@@ -19,6 +19,20 @@ var duo_img = document.getElementById("duo-img")
 var create_pass = document.getElementById("create-pass")
 var captcha = document.getElementById("captcha")
 
+var grids = [
+    "grid-one",
+    "grid-two",
+    "grid-three",
+    "grid-four",
+    "grid-five",
+    "grid-six",
+    "grid-seven",
+    "grid-eight",
+    "grid-nine"
+]
+
+var rotations = [90, 180, 270]
+
 duo_opened = false;
 active_modal = null;
 
@@ -91,6 +105,7 @@ duo_img.addEventListener("click", () => {
 create_pass.addEventListener("click", () => {
     captcha.style = null;
 })
+
 function closeModal() {
     if (active_modal) {
         active_modal.style.display = "none";
@@ -101,3 +116,49 @@ function closeModal() {
         active_modal = null;
     }
 }
+
+function mix() {
+    for (var cell of grids) {
+        var randomDeg = rotations[Math.floor(Math.random() * rotations.length)]
+        document.getElementById(cell).style.transform = "rotate(" + randomDeg + "deg)"; 
+    }
+}
+
+function check() {
+    var notRight = false
+    for (var cell of grids) {
+        var theCell = document.getElementById(cell)
+        var match = theCell.style.transform.match(/rotate\((-?\d+)deg\)/);
+        var currentAngle = match ? parseInt(match[1], 10) : 0;
+
+        if (currentAngle != 0) {
+            console.log("nope")
+            notRight = true
+            return
+        }
+    }
+
+    if (!notRight) {
+        console.log("done")
+        for (var cell of grids) {
+            document.getElementById(cell).classList.remove("interactable")
+            document.getElementById(cell).onclick = null;
+
+            captcha.style.display = "none";
+            document.querySelector("#create-pass h1").textContent = "Your pass has been started"
+            create_pass.classList.remove("interactable")
+            captcha = null;
+        }
+    }
+}
+
+function rotate(cell) {
+    var match = cell.style.transform.match(/rotate\((-?\d+)deg\)/);
+    var currentAngle = match ? parseInt(match[1], 10) : 0;
+    var newAngle = (currentAngle + 90) % 360;
+
+    cell.style.transform = `rotate(${newAngle}deg)`;
+    check()
+} 
+
+mix()
