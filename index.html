@@ -11,7 +11,7 @@
     <div class="room" id="classroom">
       <div class="third">
           <div class="box">
-            <img src="images/duo/duo_folded.png" id="duo" class="contain-image interactable"></img>
+            <img src="images/duo/duo_folded.png" id="duo" class="contain-image disabled"></img>
           </div>
           <div class="box">
             <img src="images/agenda.png" id="agenda" class="contain-image interactable"></img>
@@ -134,6 +134,10 @@
 
     <div class="dialogue-modal interactable red" id="dialogue" style="display: none;">
       <h3 id="dialogue-text" data-stage="where-smartpass">Where's your SmartPass?</h3>
+    </div>
+
+    <div class="smartpass-timer smartpass-green" id="smartpass-timer" style="display: none;">
+      <h3 id="smartpass-time">5:00 remaining</h3>
     </div>
 
     <script src="script.js" defer></script>

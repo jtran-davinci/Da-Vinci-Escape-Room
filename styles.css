@@ -212,6 +212,17 @@ h1 {
   height: 10%;
 }
 
+.smartpass-timer {
+  position: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 20%;
+  height: 10%;
+  left: 40%;
+  top: 5%;
+}
+
 .close {
   color: #aaaaaa;
   position: fixed;
@@ -323,6 +334,10 @@ h1.error {
   height: auto;
   aspect-ratio: 1;
   border: 0.5px solid white;
+}
+
+.disabled {
+  opacity: 0.25;
 }
 
 .max-contain {

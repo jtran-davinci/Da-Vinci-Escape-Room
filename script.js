@@ -18,6 +18,10 @@ var duo_inner = document.getElementById("duo-inner")
 var duo_img = document.getElementById("duo-img")
 var create_pass = document.getElementById("create-pass")
 var captcha = document.getElementById("captcha")
+var smartpass_timer = document.getElementById("smartpass-timer")
+var smartpass_time = document.getElementById("smartpass-time")
+
+let totalSeconds = 0.25 * 60;
 
 var grids = [
     "grid-one",
@@ -37,14 +41,18 @@ duo_opened = false;
 active_modal = null;
 
 go_arrow.addEventListener("click", () => {
-    classroom.style.display = "none";
-    teacher.style = null;
-    setTimeout(() => {
-        pattie.style = null;
-    }, 500);
-    setTimeout(() => {
-        dialogue.style = null;
-    }, 1000);
+    if (dialogue_text.dataset.stage == "created") {
+        window.location.href = "https://en.wikipedia.org/wiki/Jensen_Huang"
+    } else {
+        classroom.style.display = "none";
+        teacher.style = null;
+        setTimeout(() => {
+            pattie.style = null;
+        }, 500);
+        setTimeout(() => {
+            dialogue.style = null;
+        }, 1000);
+    }
 })
 
 dialogue.addEventListener("click", () => {
@@ -58,6 +66,13 @@ dialogue.addEventListener("click", () => {
         teacher.style.display = "none";
         pattie.style.display = "none";
         dialogue_text.dataset.stage = "go-back"
+        duo.classList.add("interactable")
+        duo.classList.remove("disabled")
+
+        duo.addEventListener("click", () => {
+            duo_modal.style = null;
+            active_modal = duo_modal;
+        })
     }
 })
 
@@ -74,11 +89,6 @@ note.addEventListener("click", () => {
 notebook.addEventListener("click", () => {
     notebook_modal.style = null;
     active_modal = notebook_modal;
-})
-
-duo.addEventListener("click", () => {
-    duo_modal.style = null;
-    active_modal = duo_modal;
 })
 
 open_phone.addEventListener("click", () => {
@@ -143,12 +153,14 @@ function check() {
         for (var cell of grids) {
             document.getElementById(cell).classList.remove("interactable")
             document.getElementById(cell).onclick = null;
-
-            captcha.style.display = "none";
-            document.querySelector("#create-pass h1").textContent = "Your pass has been started"
-            create_pass.classList.remove("interactable")
-            captcha = null;
         }
+        captcha.style.display = "none";
+        document.querySelector("#create-pass h1").textContent = "Your pass has been started"
+        create_pass.classList.remove("interactable")
+        captcha = null;
+        smartpass_timer.style = null;
+        dialogue_text.dataset.stage = "created";
+        startTimer();
     }
 }
 
@@ -160,5 +172,23 @@ function rotate(cell) {
     cell.style.transform = `rotate(${newAngle}deg)`;
     check()
 } 
+
+function startTimer() {
+    setInterval(() => {
+        totalSeconds--;
+
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        const formattedSeconds = String(seconds).padStart(2, "0");
+
+        if (totalSeconds >= 0) {
+            smartpass_time.textContent = `${minutes}:${formattedSeconds} remaining`;
+        } else {
+            smartpass_time.textContent = "Someone is looking for you...";
+            clearInterval(timer);
+        }
+    }, 1000);
+}
 
 mix()
