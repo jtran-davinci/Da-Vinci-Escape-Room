@@ -52,7 +52,11 @@ body {
 }
 
 .teacher {
-  background: url("images/background/corridor.png") no-repeat center;
+  background-image: url("images/background/corridor.png");
+  background-size: cover;
+  background-position: center; 
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   width: 100%;
   height: 100%;
   justify-content: center;
@@ -337,7 +341,7 @@ h1.error {
 }
 
 .disabled {
-  opacity: 0.25;
+  opacity: 0;
 }
 
 .max-contain {

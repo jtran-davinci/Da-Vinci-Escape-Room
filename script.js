@@ -20,8 +20,12 @@ var create_pass = document.getElementById("create-pass")
 var captcha = document.getElementById("captcha")
 var smartpass_timer = document.getElementById("smartpass-timer")
 var smartpass_time = document.getElementById("smartpass-time")
+var bg_audio = document.getElementById("bg-audio")
+var click = new Audio('audio/click.wav')
 
-let totalSeconds = 0.25 * 60;
+var totalSeconds = 10 * 60;
+
+var next_URL = "https://en.wikipedia.org/wiki/Jensen_Huang"
 
 var grids = [
     "grid-one",
@@ -42,21 +46,22 @@ active_modal = null;
 
 go_arrow.addEventListener("click", () => {
     if (dialogue_text.dataset.stage == "created") {
-        window.location.href = "https://en.wikipedia.org/wiki/Jensen_Huang"
+        window.location.href = `${next_URL}?time=${totalSeconds}`
     } else {
         classroom.style.display = "none";
         teacher.style = null;
         setTimeout(() => {
             pattie.style = null;
-        }, 500);
+            document.getElementById("scare-audio").play()
+        }, 1000);
         setTimeout(() => {
             dialogue.style = null;
-        }, 1000);
+        }, 2000);
     }
 })
 
 dialogue.addEventListener("click", () => {
-    console.log(dialogue_text.dataset.stage)
+    click.play()
     if (dialogue_text.dataset.stage == "where-smartpass") {
         dialogue_text.textContent = "Go back and make your SmartPass!"
         dialogue_text.dataset.stage = "go-back"
@@ -77,21 +82,25 @@ dialogue.addEventListener("click", () => {
 })
 
 agenda.addEventListener("click", () => {
+    click.play()
     agenda_modal.style = null;
     active_modal = agenda_modal;
 })
 
 note.addEventListener("click", () => {
+    click.play()
     note_modal.style = null;
     active_modal = note_modal;
 })
 
 notebook.addEventListener("click", () => {
+    click.play()
     notebook_modal.style = null;
     active_modal = notebook_modal;
 })
 
 open_phone.addEventListener("click", () => {
+    click.play()
     duo_front.style.display = "none";
     duo_inner.style = null;
     duo_img.src = "images/duo/duo_inner.png"
@@ -99,6 +108,7 @@ open_phone.addEventListener("click", () => {
 })
 
 duo_img.addEventListener("click", () => {
+    click.play()
     if (!duo_opened) {
         duo_front.style.display = "none";
         duo_inner.style = null;
@@ -118,6 +128,7 @@ create_pass.addEventListener("click", () => {
 
 function closeModal() {
     if (active_modal) {
+        click.play()
         active_modal.style.display = "none";
         duo_inner.style.display = "none";
         duo_front.style = null;
@@ -165,6 +176,7 @@ function check() {
 }
 
 function rotate(cell) {
+    click.play()
     var match = cell.style.transform.match(/rotate\((-?\d+)deg\)/);
     var currentAngle = match ? parseInt(match[1], 10) : 0;
     var newAngle = (currentAngle + 90) % 360;
@@ -190,5 +202,18 @@ function startTimer() {
         }
     }, 1000);
 }
+
+var startBGAudio = () => {
+    bg_audio.play()
+    .then(() => {
+        ['click', 'keydown', 'touchstart'].forEach(event => {
+          document.removeEventListener(event, startBGAudio);
+        });
+    })
+}
+
+['click', 'keydown', 'touchstart'].forEach(event => {
+    document.addEventListener(event, startBGAudio);
+});
 
 mix()
