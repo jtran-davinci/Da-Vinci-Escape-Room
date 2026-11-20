@@ -6,6 +6,8 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <title>Making a SmartPass...</title>
     <link rel="stylesheet" href="styles.css" />
+    <script src="assets.js" defer></script>
+    <script src="preload.js" defer></script>
   </head>
   <body>
     <div class="room" id="classroom">
@@ -60,10 +62,10 @@
         <span class="close" onclick="closeModal()">&times;</span>
         <div class="modal-body center-content">
           <div class="duo-container center-content">
-            <img src="/images/duo/duo_folded.png" id="duo-img" class="duo-img"/>
+            <img src="images/duo/duo_folded.png" id="duo-img" class="duo-img"/>
             <div class="duo-screen front white" id="duo-front">
               <div class="duo half top">
-                <img src="/images/smartpass.png" class="duo contain-image"/>
+                <img src="images/smartpass.png" class="duo contain-image"/>
               </div>
               <div class="duo half bottom">
                 <div class="open-phone grey interactable" id="open-phone">
@@ -79,40 +81,22 @@
               </div>
               <div class="captcha" id="captcha" style="display: none;">
                 <h1 class="error">Error: Prove that you are not a robot</h1>
-                <h1 class="error">Rotate the tiles until they make the image</h1>
+                <h1 class="error">Click or tap a tile to rotate it. Drag one tile onto another to swap them.</h1>
                 <div class="puzzle">
                   <div class="puzzle-row">
-                    <div class="puzzle-img">
-                      <img src="images/grid/row-1-column-1.png" onclick="rotate(this)" id="grid-one" class="max-contain interactable"/>
-                    </div>
-                    <div class="puzzle-img">
-                      <img src="images/grid/row-1-column-2.png" onclick="rotate(this)" id="grid-two" class="max-contain interactable"/>
-                    </div>
-                    <div class="puzzle-img">
-                      <img src="images/grid/row-1-column-3.png" onclick="rotate(this)" id="grid-three" class="max-contain interactable"/>
-                    </div>
+                    <button type="button" class="puzzle-img"><img src="images/grid/row-1-column-1.png" id="grid-one" class="max-contain" alt="" draggable="false" draggable="false"/></button>
+                    <button type="button" class="puzzle-img"><img src="images/grid/row-1-column-2.png" id="grid-two" class="max-contain" alt="" draggable="false" draggable="false"/></button>
+                    <button type="button" class="puzzle-img"><img src="images/grid/row-1-column-3.png" id="grid-three" class="max-contain" alt="" draggable="false" draggable="false"/></button>
                   </div>
                   <div class="puzzle-row">
-                    <div class="puzzle-img">
-                      <img src="images/grid/row-2-column-1.png" onclick="rotate(this)" id="grid-four" class="max-contain interactable"/>
-                    </div>
-                    <div class="puzzle-img">
-                      <img src="images/grid/row-2-column-2.png" onclick="rotate(this)" id="grid-five" class="max-contain interactable"/>
-                    </div>
-                    <div class="puzzle-img">
-                      <img src="images/grid/row-2-column-3.png" onclick="rotate(this)" id="grid-six" class="max-contain interactable"/>
-                    </div>
+                    <button type="button" class="puzzle-img"><img src="images/grid/row-2-column-1.png" id="grid-four" class="max-contain" alt="" draggable="false" draggable="false"/></button>
+                    <button type="button" class="puzzle-img"><img src="images/grid/row-2-column-2.png" id="grid-five" class="max-contain" alt="" draggable="false" draggable="false"/></button>
+                    <button type="button" class="puzzle-img"><img src="images/grid/row-2-column-3.png" id="grid-six" class="max-contain" alt="" draggable="false" draggable="false"/></button>
                   </div>
                   <div class="puzzle-row">
-                    <div class="puzzle-img">
-                      <img src="images/grid/row-3-column-1.png" onclick="rotate(this)" id="grid-seven" class="max-contain interactable"/>
-                    </div>
-                    <div class="puzzle-img">
-                      <img src="images/grid/row-3-column-2.png" onclick="rotate(this)" id="grid-eight" class="max-contain interactable"/>
-                    </div>
-                    <div class="puzzle-img">
-                      <img src="images/grid/row-3-column-3.png" onclick="rotate(this)" id="grid-nine" class="max-contain interactable"/>
-                    </div>
+                    <button type="button" class="puzzle-img"><img src="images/grid/row-3-column-1.png" id="grid-seven" class="max-contain" alt="" draggable="false" draggable="false"/></button>
+                    <button type="button" class="puzzle-img"><img src="images/grid/row-3-column-2.png" id="grid-eight" class="max-contain" alt="" draggable="false" draggable="false"/></button>
+                    <button type="button" class="puzzle-img"><img src="images/grid/row-3-column-3.png" id="grid-nine" class="max-contain" alt="" draggable="false" draggable="false"/></button>
                   </div>
                 </div>
               </div>
@@ -135,12 +119,18 @@
       <h3 id="dialogue-text" data-stage="where-smartpass">Where's your SmartPass?</h3>
     </div>
 
-    <div class="smartpass-timer smartpass-green" id="smartpass-timer" style="display: none;">
-      <h3 id="smartpass-time">10:00 remaining</h3>
+    <div class="smartpass-timer smartpass-green" id="smartpass-timer" hidden>
+      <h3>Time Remaining:</h3>
+      <div class="smartpass-ring" id="smartpass-ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <path class="smartpass-track" d="M 76 14 A 49 49 0 1 1 44 14" />
+          <path id="smartpass-progress" d="M 76 14 A 49 49 0 1 1 44 14" pathLength="100" />
+        </svg>
+        <h3 id="smartpass-time" role="timer"></h3>
+      </div>
+      <h3 id="smartpass-expired" role="status" hidden></h3>
     </div>
 
     <script src="script.js" defer></script>
-    <audio src="audio/scare.wav" id="scare-audio"></audio>
-    <audio src="audio/nice-to-meet-you-roach.mp3" id="bg-audio"></audio>
   </body>
 </html>

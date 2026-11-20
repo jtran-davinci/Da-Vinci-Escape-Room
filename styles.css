@@ -218,13 +218,47 @@ h1 {
 
 .smartpass-timer {
   position: fixed;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 20%;
-  height: 10%;
-  left: 40%;
   top: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(220px, 90vw);
+  padding: 12px;
+  border-radius: 16px;
+  color: #fff;
+  text-align: center;
+}
+
+.smartpass-timer h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.smartpass-ring {
+  position: relative;
+  width: min(132px, 24vh);
+  margin: 8px auto 0;
+}
+
+.smartpass-ring svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.smartpass-track { stroke: #d3d3d3; }
+#smartpass-progress { stroke: #7c3aed; }
+#smartpass-expired { margin-top: 8px; }
+
+.smartpass-timer #smartpass-time {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(0.875rem, 4vh, 1.5rem);
+  font-variant-numeric: tabular-nums;
 }
 
 .close {
@@ -323,6 +357,8 @@ h1.error {
   background-color: #000;
   width: auto;
   height: 75%;
+  min-height: 0;
+  max-width: 100%;
   aspect-ratio: 1;
 }
 
@@ -338,6 +374,30 @@ h1.error {
   height: auto;
   aspect-ratio: 1;
   border: 0.5px solid white;
+  padding: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.puzzle-img.drop-target {
+  outline: 3px solid #ffcc00;
+  outline-offset: -3px;
+  position: relative;
+}
+
+.puzzle-img:focus-visible {
+  outline: 3px solid #1769aa;
+  position: relative;
+  z-index: 1;
+}
+
+.drag-preview {
+  position: fixed;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.85;
+  object-fit: contain;
 }
 
 .disabled {
