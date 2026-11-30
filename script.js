@@ -63,13 +63,32 @@ for (var i = 0; i < tiles.length; i++) {
 duo_opened = false;
 active_modal = null;
 
+go_arrow.addEventListener("pointerenter", event => {
+    if (event.pointerType != "touch" && dialogue_text.dataset.stage == "created" && !leaving) muffleMusic(true)
+})
+
+go_arrow.addEventListener("pointerleave", () => {
+    if (dialogue_text.dataset.stage == "created" && !leaving) muffleMusic(false)
+})
+
 go_arrow.addEventListener("click", () => {
     if (dialogue_text.dataset.stage == "created") {
+        if (leaving) return
         const destination = new URL(next_URL, document.baseURI)
         destination.searchParams.set("time", totalSeconds)
         destination.searchParams.set("duration", passDuration)
-        window.location.href = destination.href
+        leaving = true
+        if (current_track && !current_track.paused && music_context?.state == "running") {
+            muffleMusic(true)
+            changeMusicParam(music_gain.gain, 0, 0.5)
+            setTimeout(() => {
+                window.location.href = destination.href
+            }, 500)
+        } else {
+            window.location.href = destination.href
+        }
     } else {
+        muffleMusic(true)
         classroom.style.display = "none";
         teacher.style = null;
         setTimeout(() => {
@@ -92,6 +111,7 @@ dialogue.addEventListener("click", () => {
         classroom.style = null;
         teacher.style.display = "none";
         pattie.style.display = "none";
+        muffleMusic(false)
         dialogue_text.dataset.stage = "go-back"
         duo.classList.add("interactable")
         duo.classList.remove("disabled")
@@ -166,15 +186,16 @@ function closeModal() {
 
 function mix() {
     var slots = grids.map((id, index) => index)
-    for (var i = 0; i < 5; i++) {
+    for (var i = 0; i < slots.length; i++) {
         var randomSlot = i + Math.floor(Math.random() * (slots.length - i))
         var slot = slots[i]
         slots[i] = slots[randomSlot]
         slots[randomSlot] = slot
         pieces[slots[i]].angle = rotations[Math.floor(Math.random() * rotations.length)]
     }
-    swapTiles(slots[0], slots[1])
-    swapTiles(slots[2], slots[3])
+    for (var i = 1; i < slots.length; i++) {
+        swapTiles(slots[i - 1], slots[i])
+    }
     for (var i = 0; i < tiles.length; i++) {
         showTile(i)
     }
@@ -328,8 +349,45 @@ var remaining_tracks = []
 var failed_tracks = new Set()
 var current_track = null
 var last_track = null
+var music_context = null
+var music_filter = null
+var music_gain = null
+var music_muffled = false
+var leaving = false
+
+function setupMusic() {
+    var AudioContext = window.AudioContext || window.webkitAudioContext
+    if (!AudioContext || !bg_tracks.length) return
+
+    music_context = new AudioContext()
+    music_filter = music_context.createBiquadFilter()
+    music_filter.type = "lowpass"
+    music_filter.Q.value = -3
+    music_filter.frequency.value = music_muffled ? 650 : music_context.sampleRate / 2
+    music_gain = music_context.createGain()
+    music_filter.connect(music_gain)
+    music_gain.connect(music_context.destination)
+
+    for (var track of bg_tracks) {
+        music_context.createMediaElementSource(track).connect(music_filter)
+    }
+}
+
+function changeMusicParam(param, value, duration) {
+    param.setTargetAtTime(value, music_context.currentTime, duration / 5)
+}
+
+function muffleMusic(muffled) {
+    music_muffled = muffled
+    if (music_filter) {
+        changeMusicParam(music_filter.frequency, muffled ? 650 : music_context.sampleRate / 2, 0.2)
+    }
+}
 
 function startBGAudio() {
+    if (leaving) return
+    if (!music_context) setupMusic()
+    if (music_context?.state == "suspended") music_context.resume().catch(() => {})
     if (current_track) return
 
     if (!remaining_tracks.length) {
@@ -378,5 +436,13 @@ for (let track of bg_tracks) {
 for (var event of ["click", "keydown", "touchend"]) {
     document.addEventListener(event, startBGAudio)
 }
+
+window.addEventListener("pageshow", event => {
+    if (!event.persisted || !leaving) return
+    leaving = false
+    muffleMusic(false)
+    if (music_gain) changeMusicParam(music_gain.gain, 1, 0.2)
+    startBGAudio()
+})
 
 mix()
