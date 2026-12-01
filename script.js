@@ -20,6 +20,8 @@ var create_pass = document.getElementById("create-pass")
 var captcha = document.getElementById("captcha")
 var click = preloaded_audio["audio/click.wav"]
 var scare = preloaded_audio["audio/scare.wav"]
+var gobackaudio = preloaded_audio["audio/GoBack.wav"]
+var wheressmartpass = preloaded_audio["audio/WheresYourSmartpass.wav"]
 
 var passDuration = 10 * 60;
 var totalSeconds = passDuration;
@@ -99,15 +101,21 @@ go_arrow.addEventListener("click", () => {
         }, 1000);
         setTimeout(() => {
             dialogue.style = null;
-        }, 2000);
+            if (dialogue_text.dataset.stage == "go-back") {
+                gobackaudio.play();
+            } else {
+                wheressmartpass.play();
+            }
+        }, 3000);
     }
 })
 
 dialogue.addEventListener("click", () => {
     click.play()
     if (dialogue_text.dataset.stage == "where-smartpass") {
-        dialogue_text.textContent = "Go back and make your SmartPass!"
+        dialogue_text.textContent = "Go back to class and get your SmartPass!"
         dialogue_text.dataset.stage = "go-back"
+        gobackaudio.play();
     } else if (dialogue_text.dataset.stage == "go-back") {
         dialogue.style.display = "none";
         classroom.style = null;

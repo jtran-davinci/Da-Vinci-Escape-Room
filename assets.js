@@ -26,6 +26,8 @@ var game_assets = {
                   "audio/click.wav",
                   "audio/new-fade.mp3",
                   "audio/nice-to-meet-you-roach.mp3",
-                  "audio/scare.wav"
+                  "audio/scare.wav",
+                  "audio/WheresYourSmartpass.wav",
+                  "audio/GoBack.wav"
               ]
 }
