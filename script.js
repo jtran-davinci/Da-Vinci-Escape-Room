@@ -20,6 +20,8 @@ var create_pass = document.getElementById("create-pass")
 var captcha = document.getElementById("captcha")
 var click = preloaded_audio["audio/click.wav"]
 var scare = preloaded_audio["audio/scare.wav"]
+var gobackaudio = preloaded_audio["audio/GoBack.wav"]
+var wheressmartpass = preloaded_audio["audio/WheresYourSmartpass.wav"]
 
 var passDuration = 10 * 60;
 var totalSeconds = passDuration;
@@ -62,6 +64,7 @@ for (var i = 0; i < tiles.length; i++) {
 
 duo_opened = false;
 active_modal = null;
+var viewed_items = new Set()
 
 go_arrow.addEventListener("pointerenter", event => {
     if (event.pointerType != "touch" && dialogue_text.dataset.stage == "created" && !leaving) muffleMusic(true)
@@ -72,6 +75,7 @@ go_arrow.addEventListener("pointerleave", () => {
 })
 
 go_arrow.addEventListener("click", () => {
+    if (viewed_items.size < 3) return
     if (dialogue_text.dataset.stage == "created") {
         if (leaving) return
         const destination = new URL(next_URL, document.baseURI)
@@ -97,15 +101,21 @@ go_arrow.addEventListener("click", () => {
         }, 1000);
         setTimeout(() => {
             dialogue.style = null;
-        }, 2000);
+            if (dialogue_text.dataset.stage == "go-back") {
+                gobackaudio.play();
+            } else {
+                wheressmartpass.play();
+            }
+        }, 3000);
     }
 })
 
 dialogue.addEventListener("click", () => {
     click.play()
     if (dialogue_text.dataset.stage == "where-smartpass") {
-        dialogue_text.textContent = "Go back and make your SmartPass!"
+        dialogue_text.textContent = "Go back to class and get your SmartPass!"
         dialogue_text.dataset.stage = "go-back"
+        gobackaudio.play();
     } else if (dialogue_text.dataset.stage == "go-back") {
         dialogue.style.display = "none";
         classroom.style = null;
@@ -123,22 +133,28 @@ dialogue.addEventListener("click", () => {
     }
 })
 
-agenda.addEventListener("click", () => {
+function viewItem(modal) {
     click.play()
-    agenda_modal.style = null;
-    active_modal = agenda_modal;
+    modal.style = null;
+    active_modal = modal;
+    viewed_items.add(modal)
+    if (viewed_items.size == 3) {
+        go_arrow.classList.remove("locked")
+        go_arrow.classList.add("interactable")
+        go_arrow.removeAttribute("aria-disabled")
+    }
+}
+
+agenda.addEventListener("click", () => {
+    viewItem(agenda_modal)
 })
 
 note.addEventListener("click", () => {
-    click.play()
-    note_modal.style = null;
-    active_modal = note_modal;
+    viewItem(note_modal)
 })
 
 notebook.addEventListener("click", () => {
-    click.play()
-    notebook_modal.style = null;
-    active_modal = notebook_modal;
+    viewItem(notebook_modal)
 })
 
 open_phone.addEventListener("click", () => {
@@ -182,6 +198,14 @@ function closeModal() {
         duo_opened = false;
         active_modal = null;
     }
+}
+
+for (var modal of [agenda_modal, note_modal, notebook_modal, duo_modal]) {
+    modal.addEventListener("click", event => {
+        if (event.target == event.currentTarget || event.target.matches(".modal-body, .duo-container")) {
+            closeModal()
+        }
+    })
 }
 
 function mix() {
@@ -311,33 +335,39 @@ function check() {
 }
 
 function startTimer() {
-    const panel = document.getElementById("smartpass-timer");
-    const time = document.getElementById("smartpass-time");
-    const ring = document.getElementById("smartpass-ring");
-    const progress = document.getElementById("smartpass-progress");
-    const expired = document.getElementById("smartpass-expired");
+    const panels = ["", "-phone"].map(suffix => ({
+        panel: document.getElementById("smartpass-timer" + suffix),
+        time: document.getElementById("smartpass-time" + suffix),
+        ring: document.getElementById("smartpass-ring" + suffix),
+        progress: document.getElementById("smartpass-progress" + suffix),
+        expired: document.getElementById("smartpass-expired" + suffix)
+    }));
 
     function renderTime() {
         const minutes = Math.floor(totalSeconds / 60);
         const seconds = String(totalSeconds % 60).padStart(2, "0");
-        time.textContent = `${minutes}:${seconds}`;
-        progress.style.strokeDasharray = `${totalSeconds / passDuration * 100} 100`;
+        for (const {time, progress} of panels) {
+            time.textContent = `${minutes}:${seconds}`;
+            progress.style.strokeDasharray = `${totalSeconds / passDuration * 100} 100`;
+            if (totalSeconds === 0) progress.style.visibility = "hidden";
+        }
     }
 
     renderTime();
-    panel.hidden = false;
+    for (const {panel} of panels) panel.hidden = false;
     const timer = setInterval(() => {
         if (totalSeconds === 0) {
-            ring.hidden = true;
-            expired.hidden = false;
-            expired.textContent = "Someone is looking for you...";
+            for (const {ring, expired} of panels) {
+                ring.hidden = true;
+                expired.hidden = false;
+                expired.textContent = "Someone is looking for you...";
+            }
             clearInterval(timer);
             return;
         }
 
         totalSeconds--;
         renderTime();
-        if (totalSeconds === 0) progress.style.visibility = "hidden";
     }, 1000);
 }
 
