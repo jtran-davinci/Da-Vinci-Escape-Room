@@ -79,6 +79,17 @@
                 <h1 class="smartpass">SmartPass: Create your pass</h1>
                 <div class="person interactable" id="create-pass"><h1 class="t-person">Click to make pass</h1></div>
               </div>
+              <div class="smartpass-timer smartpass-green" id="smartpass-timer-phone" hidden>
+                <h3>Time Remaining:</h3>
+                <div class="smartpass-ring" id="smartpass-ring-phone">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <path class="smartpass-track" d="M 76 14 A 49 49 0 1 1 44 14" />
+                    <path id="smartpass-progress-phone" d="M 76 14 A 49 49 0 1 1 44 14" pathLength="100" />
+                  </svg>
+                  <h3 id="smartpass-time-phone" role="timer"></h3>
+                </div>
+                <h3 id="smartpass-expired-phone" role="status" hidden></h3>
+              </div>
               <div class="captcha" id="captcha" style="display: none;">
                 <h1 class="error">Error: Prove that you are not a robot</h1>
                 <h1 class="error">Click or tap a tile to rotate it. Drag one tile onto another to swap them.</h1>
@@ -106,7 +117,7 @@
       </div>
 
       <div class="third center-content">
-        <img src="images/arrow.png" class="contain-image interactable" id="goArrow"></img>
+        <img src="images/arrow.png" class="contain-image locked" id="goArrow" aria-disabled="true"></img>
       </div>
 
     </div>
