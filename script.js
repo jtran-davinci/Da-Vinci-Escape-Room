@@ -24,7 +24,6 @@ var gobackaudio = preloaded_audio["audio/GoBack.wav"]
 var wheressmartpass = preloaded_audio["audio/WheresYourSmartpass.wav"]
 
 var passDuration = 10 * 60;
-var totalSeconds = passDuration;
 
 var next_URL = "https://vcv4sc.csb.app/"
 
@@ -78,18 +77,16 @@ go_arrow.addEventListener("click", () => {
     if (viewed_items.size < 3) return
     if (dialogue_text.dataset.stage == "created") {
         if (leaving) return
-        const destination = new URL(next_URL, document.baseURI)
-        destination.searchParams.set("time", totalSeconds)
-        destination.searchParams.set("duration", passDuration)
+        const leaveRoom = () => {
+            window.location.href = window.SmartPassTimer.withTime(next_URL)
+        }
         leaving = true
         if (current_track && !current_track.paused && music_context?.state == "running") {
             muffleMusic(true)
             changeMusicParam(music_gain.gain, 0, 0.5)
-            setTimeout(() => {
-                window.location.href = destination.href
-            }, 500)
+            setTimeout(leaveRoom, 500)
         } else {
-            window.location.href = destination.href
+            leaveRoom()
         }
     } else {
         muffleMusic(true)
@@ -215,10 +212,13 @@ function mix() {
         var slot = slots[i]
         slots[i] = slots[randomSlot]
         slots[randomSlot] = slot
-        pieces[slots[i]].angle = rotations[Math.floor(Math.random() * rotations.length)]
     }
-    for (var i = 1; i < slots.length; i++) {
-        swapTiles(slots[i - 1], slots[i])
+    var scrambledSlots = slots.slice(3)
+    for (const slot of scrambledSlots) {
+        pieces[slot].angle = rotations[Math.floor(Math.random() * rotations.length)]
+    }
+    for (var i = 1; i < scrambledSlots.length; i++) {
+        swapTiles(scrambledSlots[i - 1], scrambledSlots[i])
     }
     for (var i = 0; i < tiles.length; i++) {
         showTile(i)
@@ -331,44 +331,7 @@ function check() {
     document.querySelector("#create-pass h1").textContent = "Your pass has been started"
     create_pass.classList.remove("interactable")
     dialogue_text.dataset.stage = "created";
-    startTimer();
-}
-
-function startTimer() {
-    const panels = ["", "-phone"].map(suffix => ({
-        panel: document.getElementById("smartpass-timer" + suffix),
-        time: document.getElementById("smartpass-time" + suffix),
-        ring: document.getElementById("smartpass-ring" + suffix),
-        progress: document.getElementById("smartpass-progress" + suffix),
-        expired: document.getElementById("smartpass-expired" + suffix)
-    }));
-
-    function renderTime() {
-        const minutes = Math.floor(totalSeconds / 60);
-        const seconds = String(totalSeconds % 60).padStart(2, "0");
-        for (const {time, progress} of panels) {
-            time.textContent = `${minutes}:${seconds}`;
-            progress.style.strokeDasharray = `${totalSeconds / passDuration * 100} 100`;
-            if (totalSeconds === 0) progress.style.visibility = "hidden";
-        }
-    }
-
-    renderTime();
-    for (const {panel} of panels) panel.hidden = false;
-    const timer = setInterval(() => {
-        if (totalSeconds === 0) {
-            for (const {ring, expired} of panels) {
-                ring.hidden = true;
-                expired.hidden = false;
-                expired.textContent = "Someone is looking for you...";
-            }
-            clearInterval(timer);
-            return;
-        }
-
-        totalSeconds--;
-        renderTime();
-    }, 1000);
+    window.SmartPassTimer.start(passDuration);
 }
 
 var bg_tracks = [

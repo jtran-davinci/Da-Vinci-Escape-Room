@@ -1,6 +1,18 @@
 (() => {
     if (window.SmartPassTimer) return;
 
+    const expirySetting = document.currentScript?.dataset.expiryUrl?.trim();
+    let expiryUrl;
+    try {
+        if (expirySetting) {
+            const url = new URL(expirySetting, document.baseURI);
+            if (url.protocol === "https:" || url.protocol === "http:") expiryUrl = url.href;
+        }
+    } catch {}
+
+    let stopped = false;
+    let finished = false;
+    let collapsed = false;
     let deadline;
     let duration;
     let interval;
@@ -20,9 +32,42 @@
                     all: initial;
                     position: fixed;
                     top: 5%;
-                    left: 50%;
-                    transform: translateX(-50%);
-                    z-index: 9;
+                    left: 12px;
+                    z-index: 102;
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 12px;
+                    --panel-width: min(220px, calc(100vw - 80px));
+                    transition: transform 220ms ease;
+                    pointer-events: none;
+                }
+                button {
+                    pointer-events: auto;
+                    border: 0;
+                    border-radius: 8px;
+                    background: #009d73;
+                    color: #fff;
+                    width: 44px;
+                    height: 44px;
+                    display: grid;
+                    place-items: center;
+                    padding: 0;
+                    cursor: pointer;
+                }
+                button svg {
+                    width: 18px;
+                    height: 18px;
+                    stroke: currentColor;
+                    stroke-width: 2;
+                }
+                .panel { pointer-events: auto; }
+                .panel[inert] { pointer-events: none; }
+                :host([data-collapsed]) {
+                    transform: translateX(calc(-1 * (var(--panel-width) + 12px)));
+                }
+                :host([data-collapsed]) button svg { transform: rotate(180deg); }
+                @media (prefers-reduced-motion: reduce) {
+                    :host { transition: none; }
                 }
                 section {
                     display: flex;
@@ -30,7 +75,7 @@
                     align-items: center;
                     gap: 8px;
                     box-sizing: border-box;
-                    width: min(220px, 90vw);
+                    width: var(--panel-width);
                     padding: 12px;
                     border-radius: 16px;
                     background: #009d73;
@@ -58,7 +103,7 @@
                     font-variant-numeric: tabular-nums;
                 }
             </style>
-            <section>
+            <section class="panel" id="timer-panel">
                 <h3>Time Remaining:</h3>
                 <div class="ring">
                     <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -69,7 +114,25 @@
                 </div>
                 <h3 role="status" hidden></h3>
             </section>
+            <button type="button" aria-expanded="true" aria-controls="timer-panel" aria-label="Hide timer">
+                <svg viewBox="0 0 18 18" aria-hidden="true">
+                    <path d="M 11.5 4 L 6.5 9 L 11.5 14" />
+                </svg>
+            </button>
         `;
+        const toggle = shadow.querySelector("button");
+        const panel = shadow.querySelector(".panel");
+        function updateVisibility() {
+            host.toggleAttribute("data-collapsed", collapsed);
+            panel.inert = collapsed;
+            toggle.setAttribute("aria-expanded", String(!collapsed));
+            toggle.setAttribute("aria-label", collapsed ? "Show timer" : "Hide timer");
+        }
+        updateVisibility();
+        toggle.addEventListener("click", () => {
+            collapsed = !collapsed;
+            updateVisibility();
+        });
         ring = shadow.querySelector(".ring");
         time = shadow.querySelector('[role="timer"]');
         progress = shadow.querySelector(".progress");
@@ -88,12 +151,15 @@
     }
 
     function render() {
+        if (!host || finished) return;
         const seconds = remaining();
         ring.hidden = seconds === 0;
         expired.hidden = seconds !== 0;
         if (seconds === 0) {
             expired.textContent = "Someone is looking for you...";
+            finished = true;
             clearInterval(interval);
+            if (expiryUrl) window.location.href = expiryUrl;
             return;
         }
 
@@ -113,9 +179,20 @@
     function start(seconds, fullDuration = seconds) {
         const parsedSeconds = parseSeconds(String(seconds));
         if (parsedSeconds === undefined) return;
+        stopped = false;
+        finished = false;
         duration = Math.max(parsedSeconds, fullDuration);
         deadline = Date.now() + parsedSeconds * 1000;
         show();
+    }
+
+    function stop() {
+        stopped = true;
+        collapsed = false;
+        clearInterval(interval);
+        interval = deadline = duration = undefined;
+        host?.remove();
+        host = ring = time = progress = expired = undefined;
     }
 
     function withTime(destination) {
@@ -123,21 +200,26 @@
         if (deadline !== undefined) {
             url.searchParams.set("time", remaining());
             url.searchParams.set("duration", duration);
+            url.searchParams.set("timerCollapsed", collapsed ? "1" : "0");
         }
         return url.href;
     }
 
     function initialize() {
+        if (stopped) return;
         if (deadline !== undefined) {
             show();
             return;
         }
         const params = new URLSearchParams(window.location.search);
         const seconds = parseSeconds(params.get("time"));
-        if (seconds !== undefined) start(seconds, parseSeconds(params.get("duration")));
+        if (seconds !== undefined) {
+            collapsed = params.get("timerCollapsed") === "1";
+            start(seconds, parseSeconds(params.get("duration")));
+        }
     }
 
-    window.SmartPassTimer = { start: seconds => start(seconds), withTime };
+    window.SmartPassTimer = { start: seconds => start(seconds), stop, withTime };
     document.addEventListener("visibilitychange", () => {
         if (host && !document.hidden) render();
     });

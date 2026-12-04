@@ -220,58 +220,6 @@ h1 {
   height: 10%;
 }
 
-.smartpass-timer {
-  position: fixed;
-  top: 5%;
-  left: 50%;
-  transform: translateX(-50%);
-  box-sizing: border-box;
-  width: min(220px, 90vw);
-  padding: 12px;
-  border-radius: 16px;
-  color: #fff;
-  text-align: center;
-}
-
-.smartpass-timer h3 {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
-#smartpass-timer-phone {
-  position: static;
-  transform: none;
-  width: min(220px, 80%);
-  padding: min(12px, 2vh);
-}
-
-.smartpass-ring {
-  position: relative;
-  width: min(132px, 24vh);
-  margin: 8px auto 0;
-}
-
-.smartpass-ring svg {
-  display: block;
-  width: 100%;
-  fill: none;
-  stroke-width: 9;
-  stroke-linecap: round;
-}
-
-.smartpass-track { stroke: #d3d3d3; }
-#smartpass-progress, #smartpass-progress-phone { stroke: #7c3aed; }
-#smartpass-expired, #smartpass-expired-phone { margin-top: 8px; }
-
-.smartpass-timer [role="timer"] {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: clamp(0.875rem, 4vh, 1.5rem);
-  font-variant-numeric: tabular-nums;
-}
-
 .close {
   color: #aaaaaa;
   position: fixed;
