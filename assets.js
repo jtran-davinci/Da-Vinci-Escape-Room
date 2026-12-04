@@ -28,6 +28,7 @@ var game_assets = {
                   "audio/nice-to-meet-you-roach.mp3",
                   "audio/scare.wav",
                   "audio/WheresYourSmartpass.wav",
-                  "audio/GoBack.wav"
+                  "audio/GoBack.wav",
+                  "audio/yawn.mp3"
               ]
 }

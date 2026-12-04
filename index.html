@@ -10,21 +10,31 @@
     <script src="preload.js" defer></script>
   </head>
   <body>
-    <div class="room" id="classroom">
+    <div class="intro" id="intro">
+      <div class="intro-grid">
+        <div><button type="button" class="intro-z" aria-label="Z">Z</button></div>
+        <div><button type="button" class="intro-z" aria-label="Z">Z</button></div>
+        <div><button type="button" class="intro-z" aria-label="Z">Z</button></div>
+        <div><button type="button" class="intro-z" aria-label="Z">Z</button></div>
+      </div>
+      <p id="intro-text" role="status"></p>
+    </div>
+
+    <div class="room" id="classroom" inert>
       <div class="third">
           <div class="box">
-            <img src="images/duo/duo_folded.png" id="duo" class="contain-image disabled"></img>
+            <img src="images/duo/duo_folded.png" id="duo" class="contain-image disabled" draggable="false"></img>
           </div>
           <div class="box">
-            <img src="images/agenda.png" id="agenda" class="contain-image interactable"></img>
+            <img src="images/agenda.png" id="agenda" class="contain-image interactable" draggable="false"></img>
           </div>
       </div>
       <div class="third">
           <div class="box">
-            <img src="images/note.png" id="note" class="contain-image interactable"></img>
+            <img src="images/note.png" id="note" class="contain-image interactable" draggable="false"></img>
           </div>
           <div class="box">
-            <img src="images/notebook.png" id="notebook" class="contain-image interactable"></img>
+            <img src="images/notebook.png" id="notebook" class="contain-image interactable" draggable="false"></img>
           </div>
       </div>
 
@@ -106,7 +116,7 @@
       </div>
 
       <div class="third center-content">
-        <img src="images/arrow.png" class="contain-image locked" id="goArrow" aria-disabled="true"></img>
+        <img src="images/arrow.png" class="contain-image locked" id="goArrow" aria-disabled="true" draggable="false"></img>
       </div>
 
     </div>

@@ -22,6 +22,51 @@ var click = preloaded_audio["audio/click.wav"]
 var scare = preloaded_audio["audio/scare.wav"]
 var gobackaudio = preloaded_audio["audio/GoBack.wav"]
 var wheressmartpass = preloaded_audio["audio/WheresYourSmartpass.wav"]
+var yawn = preloaded_audio["audio/yawn.mp3"]
+
+var intro = document.getElementById("intro")
+var intro_text = document.getElementById("intro-text")
+var intro_zs = intro.querySelectorAll(".intro-z")
+var zs_left = intro_zs.length
+
+for (let z of intro_zs) {
+    z.style.setProperty("--z-x", Math.random() * 100 + "%")
+    z.style.setProperty("--z-y", Math.random() * 100 + "%")
+
+    var z_image = new Image()
+    z_image.alt = ""
+    z_image.addEventListener("load", event => {
+        z.replaceChildren(event.target)
+    })
+    z_image.src = "images/z.gif"
+
+    z.addEventListener("click", () => {
+        click.currentTime = 0
+        click.play().catch(() => {})
+        z.remove()
+        zs_left--
+        if (zs_left > 0) return
+
+        startBGAudio()
+        intro_text.textContent = "Where am I?"
+        intro_text.classList.add("visible")
+        yawn.play().catch(() => {})
+        setTimeout(() => {
+            intro.classList.add("fade-out")
+        }, 3000)
+    }, {once: true})
+}
+
+intro.addEventListener("animationend", () => {
+    intro.remove()
+    classroom.inert = false
+    if (current_track) {
+        current_track.currentTime = 0
+        current_track.muted = false
+    }
+    if (music_gain) music_gain.gain.value = 1
+    startBGAudio()
+}, {once: true})
 
 var passDuration = 10 * 60;
 
@@ -197,6 +242,13 @@ function closeModal() {
     }
 }
 
+document.addEventListener("keydown", event => {
+    if (event.key == "Escape" && active_modal) {
+        event.preventDefault()
+        closeModal()
+    }
+})
+
 for (var modal of [agenda_modal, note_modal, notebook_modal, duo_modal]) {
     modal.addEventListener("click", event => {
         if (event.target == event.currentTarget || event.target.matches(".modal-body, .duo-container")) {
@@ -358,6 +410,7 @@ function setupMusic() {
     music_filter.Q.value = -3
     music_filter.frequency.value = music_muffled ? 650 : music_context.sampleRate / 2
     music_gain = music_context.createGain()
+    music_gain.gain.value = intro.isConnected ? 0 : 1
     music_filter.connect(music_gain)
     music_gain.connect(music_context.destination)
 
@@ -378,7 +431,7 @@ function muffleMusic(muffled) {
 }
 
 function startBGAudio() {
-    if (leaving) return
+    if (leaving || zs_left > 0) return
     if (!music_context) setupMusic()
     if (music_context?.state == "suspended") music_context.resume().catch(() => {})
     if (current_track) return
@@ -394,6 +447,7 @@ function startBGAudio() {
     remaining_tracks.splice(remaining_tracks.indexOf(track), 1)
     current_track = track
     track.currentTime = 0
+    track.muted = intro.isConnected && !music_gain
     track.play().then(() => {
         if (current_track == track) last_track = track
     }).catch(error => {

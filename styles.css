@@ -38,6 +38,109 @@ body {
   height: 100vh;
   overflow: hidden;
   margin: 0;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 101;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #fff;
+}
+
+.intro-grid {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.intro-grid > div {
+  position: relative;
+}
+
+.intro-z {
+  --z-x: 50%;
+  --z-y: 50%;
+  position: absolute;
+  top: var(--z-y);
+  left: var(--z-x);
+  translate: calc(0% - var(--z-x)) calc(0% - var(--z-y));
+  width: min(72px, 20vw);
+  height: min(64px, 24vh);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: 600 2rem system-ui, sans-serif;
+  cursor: pointer;
+  transition: scale 240ms ease;
+}
+
+.intro-z img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.intro-z:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .intro-z:hover {
+    scale: 1.06;
+  }
+}
+
+.intro-z:active {
+  scale: 0.9;
+}
+
+#intro-text {
+  margin: 0;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+
+#intro-text.visible {
+  opacity: 1;
+}
+
+.intro.fade-out {
+  animation: intro-fade 1.5s ease forwards;
+}
+
+@keyframes intro-fade {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-z,
+  #intro-text {
+    transition: none;
+  }
+
+  .intro-z:hover,
+  .intro-z:active {
+    scale: 1;
+  }
+
+  .intro.fade-out {
+    animation-duration: 1ms;
+  }
 }
 
 .room {
