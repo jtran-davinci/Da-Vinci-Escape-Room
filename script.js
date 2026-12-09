@@ -47,10 +47,12 @@ for (let z of intro_zs) {
         zs_left--
         if (zs_left > 0) return
 
-        startBGAudio()
+        SmartPassMusic.muffle(false)
         intro_text.textContent = "Where am I?"
         intro_text.classList.add("visible")
-        yawn.play().catch(() => {})
+        yawn.addEventListener("ended", SmartPassMusic.start, {once: true})
+        yawn.addEventListener("error", SmartPassMusic.start, {once: true})
+        yawn.play().catch(SmartPassMusic.start)
         setTimeout(() => {
             intro.classList.add("fade-out")
         }, 3000)
@@ -60,17 +62,11 @@ for (let z of intro_zs) {
 intro.addEventListener("animationend", () => {
     intro.remove()
     classroom.inert = false
-    if (current_track) {
-        current_track.currentTime = 0
-        current_track.muted = false
-    }
-    if (music_gain) music_gain.gain.value = 1
-    startBGAudio()
 }, {once: true})
 
 var passDuration = 10 * 60;
 
-var next_URL = "https://vcv4sc.csb.app/"
+var next_URL = "https://romtem519.github.io/EscapeRoom/room-2/" //"http://localhost:5501/room-2/" 
 
 var grids = [
     "grid-one",
@@ -139,30 +135,19 @@ active_modal = null;
 var viewed_items = new Set()
 
 go_arrow.addEventListener("pointerenter", event => {
-    if (event.pointerType != "touch" && dialogue_text.dataset.stage == "created" && !leaving) muffleMusic(true)
+    if (event.pointerType != "touch" && dialogue_text.dataset.stage == "created") SmartPassMusic.muffle(true)
 })
 
 go_arrow.addEventListener("pointerleave", () => {
-    if (dialogue_text.dataset.stage == "created" && !leaving) muffleMusic(false)
+    if (dialogue_text.dataset.stage == "created") SmartPassMusic.muffle(false)
 })
 
 go_arrow.addEventListener("click", () => {
     if (viewed_items.size < 3) return
     if (dialogue_text.dataset.stage == "created") {
-        if (leaving) return
-        const leaveRoom = () => {
-            window.location.href = window.SmartPassTimer.withTime(next_URL)
-        }
-        leaving = true
-        if (current_track && !current_track.paused && music_context?.state == "running") {
-            muffleMusic(true)
-            changeMusicParam(music_gain.gain, 0, 0.5)
-            setTimeout(leaveRoom, 500)
-        } else {
-            leaveRoom()
-        }
+        SmartPassMusic.navigate(window.SmartPassTimer.withTime(next_URL))
     } else {
-        muffleMusic(true)
+        SmartPassMusic.muffle(true)
         classroom.style.display = "none";
         teacher.style = null;
         setTimeout(() => {
@@ -191,7 +176,7 @@ dialogue.addEventListener("click", () => {
         classroom.style = null;
         teacher.style.display = "none";
         pattie.style.display = "none";
-        muffleMusic(false)
+        SmartPassMusic.muffle(false)
         dialogue_text.dataset.stage = "go-back"
         duo.classList.add("interactable")
         duo.classList.remove("disabled")

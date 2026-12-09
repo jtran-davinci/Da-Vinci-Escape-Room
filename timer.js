@@ -1,7 +1,8 @@
 (() => {
     if (window.SmartPassTimer) return;
 
-    const expirySetting = document.currentScript?.dataset.expiryUrl?.trim();
+    const EXPIRY_URL = "https://tri1606.github.io/Escape-room-3/Caught/";
+    const expirySetting = document.currentScript?.dataset.expiryUrl?.trim() || EXPIRY_URL.trim();
     let expiryUrl;
     try {
         if (expirySetting) {
