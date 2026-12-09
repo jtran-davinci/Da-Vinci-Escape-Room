@@ -70,7 +70,7 @@ intro.addEventListener("animationend", () => {
 
 var passDuration = 10 * 60;
 
-var next_URL = "https://vcv4sc.csb.app/"
+var next_URL = "https://romtem519.github.io/EscapeRoom/room-2/"
 
 var grids = [
     "grid-one",
