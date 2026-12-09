@@ -85,25 +85,53 @@ var grids = [
 ]
 
 var rotations = [90, 180, 270]
-var tiles = grids.map(id => document.getElementById(id))
-var pieces = tiles.map((tile, index) => ({src: tile.getAttribute("src"), home: index, angle: 0}))
-var buttons = tiles.map(tile => tile.parentElement)
 var drag = null
 var solved = false
 
-for (var i = 0; i < tiles.length; i++) {
-    let index = i
-    var button = tiles[index].parentElement
-    button.setAttribute("aria-label", "Tile " + (index + 1))
-    button.addEventListener("click", event => {
-        if (event.detail == 0) rotateTile(index)
-    })
-    button.addEventListener("pointerdown", event => startDrag(event, index))
-    button.addEventListener("pointermove", moveDrag)
-    button.addEventListener("pointerup", endDrag)
-    button.addEventListener("pointercancel", cancelDrag)
-    button.addEventListener("lostpointercapture", cancelDrag)
-    button.addEventListener("keydown", event => keyboardSwap(event, index))
+function rotate(cell) {
+    var match = cell.style.transform.match(/rotate\((-?\d+)deg\)/);
+    var currentAngle = match ? parseInt(match[1], 10) : 0;
+    var newAngle = (currentAngle + 90) % 360;
+
+    cell.style.transform = `rotate(${newAngle}deg)`;
+    check()
+} 
+
+function mix() {
+    for (var cell of grids) {
+        var randomDeg = rotations[Math.floor(Math.random() * rotations.length)]
+        document.getElementById(cell).style.transform = "rotate(" + randomDeg + "deg)"; 
+    }
+}
+
+function check() {
+    var notRight = false
+    for (var cell of grids) {
+        var theCell = document.getElementById(cell)
+        var match = theCell.style.transform.match(/rotate\((-?\d+)deg\)/);
+        var currentAngle = match ? parseInt(match[1], 10) : 0;
+
+        if (currentAngle != 0) {
+            console.log("nope")
+            notRight = true
+            return
+        }
+    }
+
+    if (!notRight) {
+        console.log("done")
+        for (var cell of grids) {
+            document.getElementById(cell).classList.remove("interactable")
+            document.getElementById(cell).onclick = null;
+
+            captcha.style.display = "none";
+            document.querySelector("#create-pass h1").textContent = "Your pass has been started"
+            create_pass.classList.remove("interactable")
+            captcha = null;
+            dialogue_text.dataset.stage = "created";
+            window.SmartPassTimer.start(passDuration);
+        }
+    }
 }
 
 duo_opened = false;
@@ -215,7 +243,6 @@ duo_img.addEventListener("click", () => {
         duo_img.src = "images/duo/duo_inner.png"
         duo_opened = true;
     } else {
-        clearDrag()
         duo_inner.style.display = "none";
         duo_front.style = null;
         duo_img.src = "images/duo/duo_folded.png"
@@ -231,7 +258,6 @@ create_pass.addEventListener("click", () => {
 
 function closeModal() {
     if (active_modal) {
-        clearDrag()
         click.play()
         active_modal.style.display = "none";
         duo_inner.style.display = "none";
@@ -255,135 +281,6 @@ for (var modal of [agenda_modal, note_modal, notebook_modal, duo_modal]) {
             closeModal()
         }
     })
-}
-
-function mix() {
-    var slots = grids.map((id, index) => index)
-    for (var i = 0; i < slots.length; i++) {
-        var randomSlot = i + Math.floor(Math.random() * (slots.length - i))
-        var slot = slots[i]
-        slots[i] = slots[randomSlot]
-        slots[randomSlot] = slot
-    }
-    var scrambledSlots = slots.slice(3)
-    for (const slot of scrambledSlots) {
-        pieces[slot].angle = rotations[Math.floor(Math.random() * rotations.length)]
-    }
-    for (var i = 1; i < scrambledSlots.length; i++) {
-        swapTiles(scrambledSlots[i - 1], scrambledSlots[i])
-    }
-    for (var i = 0; i < tiles.length; i++) {
-        showTile(i)
-    }
-}
-
-function swapTiles(first, second) {
-    var piece = pieces[first]
-    pieces[first] = pieces[second]
-    pieces[second] = piece
-}
-
-function showTile(index) {
-    tiles[index].src = pieces[index].src
-    tiles[index].style.transform = "rotate(" + pieces[index].angle + "deg)"
-}
-
-function startDrag(event, index) {
-    if (solved || drag || !event.isPrimary || event.button != 0) return
-    drag = {index, id: event.pointerId, x: event.clientX, y: event.clientY, preview: null, target: -1}
-    buttons[index].setPointerCapture(event.pointerId)
-}
-
-function moveDrag(event) {
-    if (!drag || event.pointerId != drag.id) return
-    if (!drag.preview) {
-        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return
-        var tile = tiles[drag.index]
-        var preview = document.createElement("img")
-        preview.src = tile.src
-        preview.alt = ""
-        preview.className = "drag-preview"
-        preview.style.width = tile.offsetWidth + "px"
-        preview.style.height = tile.offsetHeight + "px"
-        preview.style.transform = "translate(-50%, -50%) " + tile.style.transform
-        document.body.appendChild(preview)
-        drag.preview = preview
-    }
-    drag.preview.style.left = event.clientX + "px"
-    drag.preview.style.top = event.clientY + "px"
-    if (drag.target != -1) buttons[drag.target].classList.remove("drop-target")
-    var hit = document.elementFromPoint(event.clientX, event.clientY)
-    var target = buttons.indexOf(hit?.closest(".puzzle-img"))
-    drag.target = target == drag.index ? -1 : target
-    if (drag.target != -1) buttons[drag.target].classList.add("drop-target")
-}
-
-function clearDrag() {
-    if (!drag) return
-    var gesture = drag
-    drag = null
-    if (gesture.preview) gesture.preview.remove()
-    if (gesture.target != -1) buttons[gesture.target].classList.remove("drop-target")
-    var button = buttons[gesture.index]
-    if (button.hasPointerCapture(gesture.id)) button.releasePointerCapture(gesture.id)
-}
-
-function cancelDrag(event) {
-    if (drag && event.pointerId == drag.id) clearDrag()
-}
-
-function endDrag(event) {
-    if (!drag || event.pointerId != drag.id) return
-    moveDrag(event)
-    var {index, preview, target} = drag
-    clearDrag()
-    if (!preview) rotateTile(index)
-    else if (target != -1) moveTile(index, target)
-}
-
-function keyboardSwap(event, index) {
-    if (!event.shiftKey || solved) return
-    var target = index
-    if (event.key == "ArrowLeft" && index % 3 != 0) target--
-    if (event.key == "ArrowRight" && index % 3 != 2) target++
-    if (event.key == "ArrowUp" && index >= 3) target -= 3
-    if (event.key == "ArrowDown" && index < 6) target += 3
-    if (!event.key.startsWith("Arrow")) return
-    event.preventDefault()
-    if (target == index) return
-    moveTile(index, target)
-    if (!solved) buttons[target].focus()
-}
-
-function moveTile(first, second) {
-    click.play()
-    swapTiles(first, second)
-    showTile(first)
-    showTile(second)
-    check()
-}
-
-function rotateTile(index) {
-    if (solved) return
-    click.play()
-    pieces[index].angle = (pieces[index].angle + 90) % 360
-    showTile(index)
-    check()
-}
-
-function check() {
-    if (solved) return
-    for (var i = 0; i < pieces.length; i++) {
-        if (pieces[i].home != i || pieces[i].angle != 0) return
-    }
-
-    solved = true
-    clearDrag()
-    captcha.style.display = "none";
-    document.querySelector("#create-pass h1").textContent = "Your pass has been started"
-    create_pass.classList.remove("interactable")
-    dialogue_text.dataset.stage = "created";
-    window.SmartPassTimer.start(passDuration);
 }
 
 var bg_tracks = [
