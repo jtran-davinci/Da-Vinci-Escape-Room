@@ -47,10 +47,12 @@ for (let z of intro_zs) {
         zs_left--
         if (zs_left > 0) return
 
-        startBGAudio()
+        SmartPassMusic.muffle(false)
         intro_text.textContent = "Where am I?"
         intro_text.classList.add("visible")
-        yawn.play().catch(() => {})
+        yawn.addEventListener("ended", SmartPassMusic.start, {once: true})
+        yawn.addEventListener("error", SmartPassMusic.start, {once: true})
+        yawn.play().catch(SmartPassMusic.start)
         setTimeout(() => {
             intro.classList.add("fade-out")
         }, 3000)
@@ -60,17 +62,11 @@ for (let z of intro_zs) {
 intro.addEventListener("animationend", () => {
     intro.remove()
     classroom.inert = false
-    if (current_track) {
-        current_track.currentTime = 0
-        current_track.muted = false
-    }
-    if (music_gain) music_gain.gain.value = 1
-    startBGAudio()
 }, {once: true})
 
 var passDuration = 10 * 60;
 
-var next_URL = "https://romtem519.github.io/EscapeRoom/room-2/"
+var next_URL = "https://romtem519.github.io/EscapeRoom/room-2/" //"http://localhost:5501/room-2/" 
 
 var grids = [
     "grid-one",
@@ -111,30 +107,19 @@ active_modal = null;
 var viewed_items = new Set()
 
 go_arrow.addEventListener("pointerenter", event => {
-    if (event.pointerType != "touch" && dialogue_text.dataset.stage == "created" && !leaving) muffleMusic(true)
+    if (event.pointerType != "touch" && dialogue_text.dataset.stage == "created") SmartPassMusic.muffle(true)
 })
 
 go_arrow.addEventListener("pointerleave", () => {
-    if (dialogue_text.dataset.stage == "created" && !leaving) muffleMusic(false)
+    if (dialogue_text.dataset.stage == "created") SmartPassMusic.muffle(false)
 })
 
 go_arrow.addEventListener("click", () => {
     if (viewed_items.size < 3) return
     if (dialogue_text.dataset.stage == "created") {
-        if (leaving) return
-        const leaveRoom = () => {
-            window.location.href = window.SmartPassTimer.withTime(next_URL)
-        }
-        leaving = true
-        if (current_track && !current_track.paused && music_context?.state == "running") {
-            muffleMusic(true)
-            changeMusicParam(music_gain.gain, 0, 0.5)
-            setTimeout(leaveRoom, 500)
-        } else {
-            leaveRoom()
-        }
+        SmartPassMusic.navigate(window.SmartPassTimer.withTime(next_URL))
     } else {
-        muffleMusic(true)
+        SmartPassMusic.muffle(true)
         classroom.style.display = "none";
         teacher.style = null;
         setTimeout(() => {
@@ -163,7 +148,7 @@ dialogue.addEventListener("click", () => {
         classroom.style = null;
         teacher.style.display = "none";
         pattie.style.display = "none";
-        muffleMusic(false)
+        SmartPassMusic.muffle(false)
         dialogue_text.dataset.stage = "go-back"
         duo.classList.add("interactable")
         duo.classList.remove("disabled")
@@ -385,111 +370,5 @@ function check() {
     dialogue_text.dataset.stage = "created";
     window.SmartPassTimer.start(passDuration);
 }
-
-var bg_tracks = [
-    preloaded_audio["audio/new-fade.mp3"],
-    preloaded_audio["audio/nice-to-meet-you-roach.mp3"]
-].filter(Boolean)
-var remaining_tracks = []
-var failed_tracks = new Set()
-var current_track = null
-var last_track = null
-var music_context = null
-var music_filter = null
-var music_gain = null
-var music_muffled = false
-var leaving = false
-
-function setupMusic() {
-    var AudioContext = window.AudioContext || window.webkitAudioContext
-    if (!AudioContext || !bg_tracks.length) return
-
-    music_context = new AudioContext()
-    music_filter = music_context.createBiquadFilter()
-    music_filter.type = "lowpass"
-    music_filter.Q.value = -3
-    music_filter.frequency.value = music_muffled ? 650 : music_context.sampleRate / 2
-    music_gain = music_context.createGain()
-    music_gain.gain.value = intro.isConnected ? 0 : 1
-    music_filter.connect(music_gain)
-    music_gain.connect(music_context.destination)
-
-    for (var track of bg_tracks) {
-        music_context.createMediaElementSource(track).connect(music_filter)
-    }
-}
-
-function changeMusicParam(param, value, duration) {
-    param.setTargetAtTime(value, music_context.currentTime, duration / 5)
-}
-
-function muffleMusic(muffled) {
-    music_muffled = muffled
-    if (music_filter) {
-        changeMusicParam(music_filter.frequency, muffled ? 650 : music_context.sampleRate / 2, 0.2)
-    }
-}
-
-function startBGAudio() {
-    if (leaving || zs_left > 0) return
-    if (!music_context) setupMusic()
-    if (music_context?.state == "suspended") music_context.resume().catch(() => {})
-    if (current_track) return
-
-    if (!remaining_tracks.length) {
-        remaining_tracks = bg_tracks.filter(track => !failed_tracks.has(track) && !track.error)
-    }
-    if (!remaining_tracks.length) return
-
-    var choices = remaining_tracks.filter(track => track != last_track)
-    if (!choices.length) choices = remaining_tracks
-    var track = choices[Math.floor(Math.random() * choices.length)]
-    remaining_tracks.splice(remaining_tracks.indexOf(track), 1)
-    current_track = track
-    track.currentTime = 0
-    track.muted = intro.isConnected && !music_gain
-    track.play().then(() => {
-        if (current_track == track) last_track = track
-    }).catch(error => {
-        if (current_track != track) return
-        if (error.name == "NotAllowedError") {
-            current_track = null
-            remaining_tracks.push(track)
-        } else {
-            skipTrack(track)
-        }
-    })
-}
-
-function skipTrack(track) {
-    failed_tracks.add(track)
-    remaining_tracks = remaining_tracks.filter(remaining => remaining != track)
-    if (current_track != track) return
-    track.pause()
-    current_track = null
-    startBGAudio()
-}
-
-for (let track of bg_tracks) {
-    track.addEventListener("ended", () => {
-        if (current_track != track) return
-        last_track = track
-        current_track = null
-        startBGAudio()
-    })
-    track.addEventListener("error", () => skipTrack(track))
-}
-
-for (var event of ["click", "keydown", "touchend"]) {
-    document.addEventListener(event, startBGAudio)
-}
-
-window.addEventListener("pageshow", event => {
-    if (!event.persisted || !leaving) return
-    leaving = false
-    muffleMusic(false)
-    if (music_gain) changeMusicParam(music_gain.gain, 1, 0.2)
-    startBGAudio()
-})
 
 mix()
